@@ -1,12 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useContext } from "react";
 import { registerUser } from "../api/UserAPI";
 import {useNavigate} from 'react-router-dom';
+import { APPContext } from "../Global/AppContextProvider";
 
 function RegisterForm() {
 
     const [password, changePassword] = useState("");
     const [confirmPassword, changeConfirmPass] = useState("");
     const [passError, changePassError] = useState("");
+    const {username, setUsername} = useContext(APPContext);
 
     const navigate = useNavigate();
 
@@ -25,7 +27,7 @@ function RegisterForm() {
     //Controlled componet - identify password mismatch
     useEffect(() => {
         (password != confirmPassword) ? changePassError("Password Mismatch") : changePassError("");
-    }),[password, confirmPassword];
+    },[password, confirmPassword]);
 
     //form submit handler for validation and calling register endpoint
     async function submitHandler(e){
@@ -35,24 +37,30 @@ function RegisterForm() {
 
         const newUser = {'name': formData.get('fullname'), 'email': formData.get('email'), 'password':formData.get('password')};
         const responseData = await registerUser(newUser);
-        if(responseData.status == 'error')
-            alert(responseData.errors.name)
+        if(responseData.status == 'error'){
+            let errorMsg = "";
+            Object.entries(responseData.errors).map(([Key,value]) => (
+                errorMsg += value
+            ));
+            changePassError(errorMsg);
+        }
         else if(responseData.status == 'success'){
             //redirect to home page
+            setUsername(responseData.data);
             navigate('/dashboard', {replace:true});
         }
     }
 
     return(
         <>
-          <h2 className='text-amber-500!'>UGGHQ FSD Phase 1</h2>
+          <h2 className='text-amber-500! pt-10'>UGGHQ FSD Phase 1</h2>
 
             <form onSubmit={submitHandler} className='mt-10 border-b-gray-700 rounded-2xl bg-gray-800 border-2 w-min p-10 align-middle mx-auto'>
                 <h2 className="text-amber-50!">Register</h2>
                 <div className="mx-auto  mt-4">
                     <div>
                         <label>Fullname</label>
-                        <input type="text" name="fullname" required  className='border-2 p-1'/>
+                        <input type="text" name="fullname" required minLength={2}  className='border-2 p-1'/>
                         <label>Email</label>
                         <input type="email" name="email" required className='border-2 p-1'/>
                         <label>Password</label>

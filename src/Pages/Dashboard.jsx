@@ -5,7 +5,6 @@ import { useEffect } from "react";
 import {useNavigate} from 'react-router-dom';
 import { checkLogin } from "../api/UserAPI";
 
-
 function Dashboard(){
     const navigate = useNavigate();
 
@@ -21,7 +20,7 @@ function Dashboard(){
     return(
         <>
             <Header></Header>
-            <Content></Content>
+            <Content pageTitle={"Home"}></Content>
         </>
     );
 }

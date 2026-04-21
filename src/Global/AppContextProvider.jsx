@@ -1,13 +1,13 @@
 import { createContext, useState, useEffect } from "react";
 // import { checkLogin } from '../api/UserAPI';
 
-export const APPContext = createContext();
+export const APPContext = createContext(null);
 
 export const APPContextProvider = ({ children }) => {
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
+    const [username, setUsername] = useState("");
 
     return (
-        <APPContext.Provider value = {{ isLoggedIn, setIsLoggedIn }}> 
+        <APPContext.Provider value={{ username, setUsername }}> 
             {children}
         </APPContext.Provider>
     );
